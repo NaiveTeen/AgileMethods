@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reseñas | Demo Front‑End</title>
+  <meta name="description" content="Front‑end de página de reseñas (vanilla HTML/CSS/JS) con filtros, ordenamiento, valoración por estrellas y modo oscuro." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+      <h1>Reseñas</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="newReviewBtn" aria-haspopup="dialog">Escribir reseña</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Cambiar tema">
+        <span class="icon-sun" aria-hidden="true">☀️</span>
+        <span class="icon-moon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary" aria-labelledby="resumenTitulo">
+      <div class="summary-stats">
+        <h2 id="resumenTitulo">Resumen</h2>
+        <div class="avg">
+          <div class="avg-score" id="avgScore">0.0</div>
+          <div class="avg-stars" id="avgStars" aria-hidden="true"></div>
+          <div class="total"><span id="totalReviews">0</span> reseñas</div>
+        </div>
+        <div class="dist" id="ratingDist" aria-label="Distribución de calificaciones"></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Controles de listado">
+      <div class="control-group">
+        <label for="sortSelect">Ordenar por</label>
+        <select id="sortSelect">
+          <option value="recent">Más recientes</option>
+          <option value="best">Mejor valoradas</option>
+          <option value="worst">Peor valoradas</option>
+          <option value="helpful">Más útiles</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="ratingFilter">Filtrar</label>
+        <select id="ratingFilter">
+          <option value="all">Todas</option>
+          <option value="5">5 estrellas</option>
+          <option value="4">4 estrellas</option>
+          <option value="3">3 estrellas</option>
+          <option value="2">2 estrellas</option>
+          <option value="1">1 estrella</option>
+        </select>
+      </div>
+      <div class="control-group grow">
+        <label for="searchInput">Buscar</label>
+        <input id="searchInput" type="search" placeholder="por título, texto o autor…"/>
+      </div>
+      <div class="control-group">
+        <label for="perPage">Por página</label>
+        <select id="perPage">
+          <option>5</option>
+          <option selected>10</option>
+          <option>20</option>
+        </select>
+      </div>
+    </section>
+
+    <section aria-live="polite" aria-busy="false">
+      <ul id="reviewsList" class="reviews" aria-label="Listado de reseñas"></ul>
+      <nav class="pagination" aria-label="Paginación">
+        <button class="btn" id="prevPage" disabled>Anterior</button>
+        <span id="pageInfo" class="page-info">Página 1 / 1</span>
+        <button class="btn" id="nextPage" disabled>Siguiente</button>
+      </nav>
+    </section>
+  </main>
+
+  <!-- Modal Nueva Reseña -->
+  <dialog id="reviewDialog" class="dialog">
+    <form id="reviewForm" method="dialog" class="review-form" novalidate>
+      <header class="dialog-header">
+        <h2>Nueva reseña</h2>
+        <button type="button" class="icon-btn" id="closeDialog" aria-label="Cerrar">✖</button>
+      </header>
+      <div class="form-grid">
+        <div class="field">
+          <label for="author">Nombre</label>
+          <input id="author" name="author" required maxlength="60" placeholder="Tu nombre" />
+          <small class="error" data-for="author"></small>
+        </div>
+        <div class="field">
+          <label for="title">Título</label>
+          <input id="title" name="title" required maxlength="100" placeholder="Ej. Excelente…" />
+          <small class="error" data-for="title"></small>
+        </div>
+        <div class="field full">
+          <fieldset>
+            <legend>Calificación</legend>
+            <div class="stars-input" role="radiogroup" aria-label="Calificación por estrellas">
+              <!-- Radios 5..1 para navegación por teclado -->
+              <input type="radio" id="star5" name="rating" value="5" />
+              <label for="star5" aria-label="5 estrellas">★</label>
+              <input type="radio" id="star4" name="rating" value="4" />
+              <label for="star4" aria-label="4 estrellas">★</label>
+              <input type="radio" id="star3" name="rating" value="3" />
+              <label for="star3" aria-label="3 estrellas">★</label>
+              <input type="radio" id="star2" name="rating" value="2" />
+              <label for="star2" aria-label="2 estrellas">★</label>
+              <input type="radio" id="star1" name="rating" value="1" />
+              <label for="star1" aria-label="1 estrella">★</label>
+            </div>
+            <small class="error" data-for="rating"></small>
+          </fieldset>
+        </div>
+        <div class="field full">
+          <label for="body">Comentario</label>
+          <textarea id="body" name="body" rows="5" required maxlength="1200" placeholder="Cuéntanos tu experiencia…"></textarea>
+          <small class="error" data-for="body"></small>
+        </div>
+        <div class="field">
+          <label for="photo">URL de foto (opcional)</label>
+          <input id="photo" name="photo" type="url" placeholder="https://…" />
+        </div>
+      </div>
+      <footer class="dialog-footer">
+        <button type="submit" class="btn primary">Publicar</button>
+        <button type="button" class="btn" id="cancelDialog">Cancelar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <small>Demo front‑end realizado con HTML, CSS y JS. Sin backend. Datos guardados en <code>localStorage</code>.</small>
+  </footer>
+</body>
+</html>
